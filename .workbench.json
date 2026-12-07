@@ -1,0 +1,27 @@
+{
+  "id": "wb-order-tag-demo",
+  "name": "wb-order-tag-demo",
+  "appIds": [
+    "wb-order-tag-demo"
+  ],
+  "linearProjects": [
+    "wb-order-tag-demo",
+    "P-RPF-25",
+    "97f20a1d-b59d-4f63-b16f-1cd6666ad2f6"
+  ],
+  "githubRepo": "redballoom/wb-order-tag-demo",
+  "defaultBranch": "main",
+  "testCommand": "node --test",
+  "recoveryCommand": "node --test",
+  "preferredAgents": {
+    "verify": "auto-cross"
+  },
+  "allowGithubMerge": true,
+  "allowLinearWriteback": true,
+  "linearWritebackLabels": [
+    "workbench:test"
+  ],
+  "requireCiChecks": false,
+  "requireRemoteFeishuApprovalForMerge": false,
+  "defaultWorkflow": "default-delivery"
+}

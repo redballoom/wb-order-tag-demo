@@ -1,0 +1,10 @@
+{
+  "name": "wb-order-tag-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal zero-dependency demo project for workbench-core governed delivery flow",
+  "scripts": {
+    "test": "node --test"
+  }
+}

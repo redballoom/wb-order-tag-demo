@@ -1,0 +1,19 @@
+# Workbench Core: protect local business data, credentials, and runtime environments
+input_data/
+output/
+outputs/
+*.xls
+*.xlsx
+*.csv
+.venv/
+venv/
+node_modules/
+.env
+.env.*
+!.env.example
+.feishu-secret.json
+.share-secret
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
