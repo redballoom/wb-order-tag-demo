@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "workbench-run-spec/v1",
+  "kind": "scheduled-job",
+  "sideEffect": "dry-run-capable",
+  "runtime": "node",
+  "entryCommand": "node src/run-batch.mjs --apply",
+  "dryRunCommand": "node src/run-batch.mjs --dry-run",
+  "stagingTargetGroup": "test",
+  "prodTargetGroup": "dept_logistics",
+  "schedule": "manual",
+  "unitType": "order",
+  "unitLabel": "单",
+  "summary": "订单金额分级定时批处理任务（支持测试组 dry-run 冒烟与正式组一键转正）"
+}

@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { normalizeOrderCode, classifyOrderTier } from '../src/tagger.mjs';
+import { runOrderTierBatch } from '../src/run-batch.mjs';
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('normalizeOrderCode trims and uppercases valid codes', () => {
   assert.equal(normalizeOrderCode('  ord-1024 '), 'ORD-1024');
@@ -66,4 +72,25 @@ test('classifyOrderTier throws RangeError for non-number types and missing argum
     () => classifyOrderTier(),
     (err) => err instanceof RangeError && err.message.trim().length > 0,
   );
+});
+
+test('runOrderTierBatch classifies sample batch in smoke and live modes', () => {
+  const smokeRes = runOrderTierBatch({ dryRun: true });
+  assert.equal(smokeRes.mode, 'smoke');
+  assert.equal(smokeRes.units, 5);
+  assert.equal(smokeRes.vipCount, 3);
+  assert.equal(smokeRes.standardCount, 2);
+
+  const liveRes = runOrderTierBatch({ dryRun: false });
+  assert.equal(liveRes.mode, 'live');
+  assert.equal(liveRes.units, 5);
+});
+
+test('src/run-batch.mjs CLI emits RUN_TELEMETRY_JSON in dry-run smoke mode', () => {
+  const out = execFileSync(process.execPath, ['src/run-batch.mjs', '--dry-run'], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    windowsHide: true,
+  });
+  assert.match(out, /RUN_TELEMETRY_JSON=\{"units":5,"status":"ok","mode":"smoke"/);
 });
