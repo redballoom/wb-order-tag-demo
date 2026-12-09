@@ -5,6 +5,8 @@
   "type": "module",
   "description": "Minimal zero-dependency demo project for workbench-core governed delivery flow",
   "scripts": {
+    "start": "node src/run-batch.mjs --apply",
+    "smoke": "node src/run-batch.mjs --dry-run",
     "test": "node --test"
   }
 }
