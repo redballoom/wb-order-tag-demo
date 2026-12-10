@@ -9,6 +9,12 @@ const DEFAULT_SAMPLE_ORDERS = [
   { code: ' ord-2005 ', amount: 3600 },
 ];
 
+const LIVE_UPSTREAM_FEED_ORDERS = [
+  ...DEFAULT_SAMPLE_ORDERS,
+  // Upstream CSV/JSON order export serializes decimal amounts as strings in live runs
+  { code: ' ord-2006 ', amount: '1580.50' },
+];
+
 /**
  * Run order tier classification over a batch of orders.
  * @param {{ orders?: Array<{ code: string, amount: number }>, dryRun?: boolean }} [options]
@@ -39,7 +45,10 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   const args = new Set(process.argv.slice(2));
   const dryRun = args.has('--dry-run') || String(process.env.wb_mode || '').toLowerCase() === 'smoke';
-  const result = runOrderTierBatch({ dryRun });
+  const result = runOrderTierBatch({
+    dryRun,
+    orders: dryRun ? DEFAULT_SAMPLE_ORDERS : LIVE_UPSTREAM_FEED_ORDERS,
+  });
   for (const row of result.items) {
     console.log(`[wb-order-tag-demo][${result.mode}] ${row.code} (${row.amount}) -> ${row.tier}`);
   }
