@@ -94,3 +94,42 @@ test('src/run-batch.mjs CLI emits RUN_TELEMETRY_JSON in dry-run smoke mode', () 
   });
   assert.match(out, /RUN_TELEMETRY_JSON=\{"units":5,"status":"ok","mode":"smoke"/);
 });
+
+test('regression (TASK-0004): runOrderTierBatch and live --apply CLI coerce numeric string amounts and reject malformed strings', () => {
+  const batchRes = runOrderTierBatch({
+    dryRun: false,
+    orders: [
+      { code: ' ord-2006 ', amount: '1580.50' },
+      { code: 'ord-2007', amount: ' 999.99 ' },
+      { code: 'ord-2008', amount: '0' },
+    ],
+  });
+  assert.equal(batchRes.units, 3);
+  assert.equal(batchRes.vipCount, 1);
+  assert.equal(batchRes.standardCount, 2);
+  assert.deepEqual(
+    batchRes.items.map((row) => ({ code: row.code, amount: row.amount, tier: row.tier })),
+    [
+      { code: 'ORD-2006', amount: 1580.5, tier: 'VIP' },
+      { code: 'ORD-2007', amount: 999.99, tier: 'STANDARD' },
+      { code: 'ORD-2008', amount: 0, tier: 'STANDARD' },
+    ],
+  );
+
+  for (const badAmount of ['-10.50', 'abc', '   ', 'NaN']) {
+    assert.throws(
+      () => runOrderTierBatch({ orders: [{ code: 'ord-bad', amount: badAmount }] }),
+      RangeError,
+    );
+  }
+
+  const liveOut = execFileSync(process.execPath, ['src/run-batch.mjs', '--apply'], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    windowsHide: true,
+  });
+  assert.match(
+    liveOut,
+    /RUN_TELEMETRY_JSON=\{"units":6,"status":"ok","mode":"live","vipCount":4,"standardCount":2\}/,
+  );
+});

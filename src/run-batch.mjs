@@ -16,8 +16,23 @@ const LIVE_UPSTREAM_FEED_ORDERS = [
 ];
 
 /**
+ * Normalize upstream batch order amount: coerce non-empty numeric strings (e.g. CSV/JSON decimal exports)
+ * into numbers before delegating strict validation and tier classification to classifyOrderTier.
+ * @param {number | string} rawAmount
+ * @returns {number | unknown}
+ */
+export function normalizeBatchOrderAmount(rawAmount) {
+  if (typeof rawAmount === 'string') {
+    const trimmed = rawAmount.trim();
+    if (!trimmed) return NaN;
+    return Number(trimmed);
+  }
+  return rawAmount;
+}
+
+/**
  * Run order tier classification over a batch of orders.
- * @param {{ orders?: Array<{ code: string, amount: number }>, dryRun?: boolean }} [options]
+ * @param {{ orders?: Array<{ code: string, amount: number | string }>, dryRun?: boolean }} [options]
  */
 export function runOrderTierBatch(options = {}) {
   const orders = Array.isArray(options.orders) && options.orders.length > 0
@@ -26,8 +41,9 @@ export function runOrderTierBatch(options = {}) {
   const dryRun = options.dryRun === true;
   const items = orders.map((item) => {
     const code = normalizeOrderCode(item.code);
-    const tier = classifyOrderTier(item.amount);
-    return { code, amount: item.amount, tier };
+    const amount = normalizeBatchOrderAmount(item.amount);
+    const tier = classifyOrderTier(amount);
+    return { code, amount, tier };
   });
   const vipCount = items.filter((item) => item.tier === 'VIP').length;
   const standardCount = items.length - vipCount;
